@@ -10,11 +10,11 @@ Interfaz de bolsillo: solo buscador, grilla de emojis y un botón de cerrar (×)
 
 | Función | Cómo funciona |
 |---|---|
-| **Atajo global** | `Ctrl/Cmd + Shift + Espacio` muestra u oculta la ventana junto al cursor. |
+| **Atajo global** | `Ctrl/Cmd + Shift + E` muestra u oculta la ventana junto al cursor. |
 | **Copiar** | Clic en un emoji (o `Enter` sobre el primer resultado) → portapapeles y la ventana se oculta. `Shift` + clic copia sin ocultar. |
 | **Búsqueda** | Español e inglés, sin tildes; todos los términos deben coincidir. Se enfoca sola al abrir. `Esc` limpia / oculta. |
 | **Recientes** | Los últimos 16 copiados pasan al frente de la grilla (`localStorage`). |
-| **Segundo plano** | Cerrar (×), `Esc` o perder el foco solo oculta. Vive en la bandeja; "Salir" desde su menú. Opción "Iniciar con el sistema". |
+| **Segundo plano** | Cerrar (×) o `Esc` solo oculta; perder el foco no, así `Alt+Tab` funciona normal. Vive en la bandeja; "Salir" desde su menú. Opción "Iniciar con el sistema". |
 | **Tema** | Claro/oscuro automático. |
 
 ## Uso
@@ -36,6 +36,8 @@ npm run build      # instalador/binario en src-tauri/target/release/
 La carpeta `src/` también abre en un navegador (`src/index.html`) como versión web: copia con `navigator.clipboard`.
 
 > En Linux/Wayland los atajos globales no están soportados por el sistema; funcionan en X11, Windows y macOS.
+
+> Si `Ctrl+Shift+E` ya lo usa otra app, se prueban `Ctrl+Shift+J` y `Ctrl+Alt+Shift+E` (ver `SHORTCUTS` en `main.rs`).
 
 ## Rendimiento
 

@@ -8,7 +8,13 @@ use tauri::{
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
-const SHORTCUT: &str = "CommandOrControl+Shift+Space";
+// Se prueban en orden; el primero que el sistema deje registrar se usa.
+// (Ctrl+Shift+Space lo ocupa la app de Claude.)
+const SHORTCUTS: [&str; 3] = [
+    "CommandOrControl+Shift+E",
+    "CommandOrControl+Shift+J",
+    "CommandOrControl+Alt+Shift+E",
+];
 
 /// Muestra la ventana junto al cursor (limitada al monitor) y avisa al frontend.
 fn show(app: &AppHandle) {
@@ -29,7 +35,8 @@ fn show(app: &AppHandle) {
 
 fn toggle(app: &AppHandle) {
     match app.get_webview_window("main") {
-        Some(w) if w.is_visible().unwrap_or(false) => {
+        // Visible y con foco -> ocultar. Visible pero detrás de otra app -> traer al frente.
+        Some(w) if w.is_visible().unwrap_or(false) && w.is_focused().unwrap_or(false) => {
             let _ = w.hide();
         }
         _ => show(app),
@@ -97,16 +104,19 @@ fn main() {
             }
             tray.build(app)?;
 
-            app.global_shortcut().register(SHORTCUT.parse::<Shortcut>()?)?;
+            let gs = app.global_shortcut();
+            for sc in SHORTCUTS {
+                if sc.parse::<Shortcut>().map(|k| gs.register(k)).map_or(false, |r| r.is_ok()) {
+                    break;
+                }
+            }
             Ok(())
         })
         .on_window_event(|w, ev| match ev {
-            // Cerrar o perder el foco solo oculta: la app sigue en segundo plano.
+            // Cerrar solo oculta: la app sigue en segundo plano.
+            // Perder el foco NO oculta, así Alt+Tab funciona como en cualquier ventana.
             WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
-                let _ = w.hide();
-            }
-            WindowEvent::Focused(false) => {
                 let _ = w.hide();
             }
             _ => {}
