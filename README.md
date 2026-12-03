@@ -27,6 +27,12 @@ npm run dev        # ejecutar
 npm run build      # instalador/binario en src-tauri/target/release/
 ```
 
+### Sin instalar Rust (instalador desde GitHub)
+
+1. En GitHub: pestaña **Actions** → **Build Windows installer** → último run (o **Run workflow**).
+2. Al terminar (~10 min la primera vez), baja el artefacto `emojis-windows-installer` (.zip).
+3. Descomprime y ejecuta el `.exe` (o el `.msi`).
+
 La carpeta `src/` también abre en un navegador (`src/index.html`) como versión web: copia con `navigator.clipboard`.
 
 > En Linux/Wayland los atajos globales no están soportados por el sistema; funcionan en X11, Windows y macOS.
