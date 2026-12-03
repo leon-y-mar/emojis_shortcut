@@ -11,7 +11,7 @@ Interfaz de bolsillo: solo buscador, grilla de emojis y un botón de cerrar (×)
 | Función | Cómo funciona |
 |---|---|
 | **Atajo global** | `Ctrl/Cmd + Shift + E` muestra u oculta la ventana junto al cursor. |
-| **Copiar** | Clic en un emoji (o `Enter` sobre el primer resultado) → portapapeles y la ventana se oculta. `Shift` + clic copia sin ocultar. |
+| **Copiar** | Clic en un emoji (o `Enter` sobre el primer resultado) → portapapeles, con aviso "copiado"; la ventana sigue abierta. |
 | **Búsqueda** | Español e inglés, sin tildes; todos los términos deben coincidir. Se enfoca sola al abrir. `Esc` limpia / oculta. |
 | **Recientes** | Los últimos 16 copiados pasan al frente de la grilla (`localStorage`). |
 | **Segundo plano** | Cerrar (×) o `Esc` solo oculta; perder el foco no, así `Alt+Tab` funciona normal. Vive en la bandeja; "Salir" desde su menú. Opción "Iniciar con el sistema". |

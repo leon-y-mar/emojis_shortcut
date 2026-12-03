@@ -34,9 +34,10 @@ const pinRecent=()=>{
 pinRecent();
 
 const copy=async(e)=>{
-  if(api)return api.copy(e);
-  try{await navigator.clipboard.writeText(e)}catch{}
+  try{await(api?api.copy(e):navigator.clipboard.writeText(e));return true}catch{return false}
 };
+const toast=$('toast');let tt;
+const say=t=>{toast.textContent=t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1100)};
 const close=()=>api?api.hide():(q.value='',filter());
 
 let raf=0;
@@ -50,23 +51,25 @@ const filter=()=>{
 };
 q.addEventListener('input',filter);
 
-const pick=(b,keep)=>{
+const pick=async b=>{
   const e=items[b.dataset.i].e;
-  copy(e);
+  const ok=await copy(e);
+  say(ok?e+' copiado':'No se pudo copiar');
+  if(!ok)return;
   recent=[e,...recent.filter(x=>x!==e)].slice(0,16);
   try{localStorage.setItem('emo-recent',JSON.stringify(recent))}catch{}
   b.classList.add('ok');
-  setTimeout(()=>{b.classList.remove('ok');pinRecent();if(!keep)close()},120);
+  setTimeout(()=>b.classList.remove('ok'),300);
 };
 
-grid.addEventListener('click',ev=>{const b=ev.target.closest('.e');if(b)pick(b,ev.shiftKey)});
+grid.addEventListener('click',ev=>{const b=ev.target.closest('.e');if(b)pick(b)});
 q.addEventListener('keydown',ev=>{
-  if(ev.key==='Enter'){const f=grid.querySelector('.e:not([hidden])');if(f)pick(f,ev.shiftKey)}
+  if(ev.key==='Enter'){const f=grid.querySelector('.e:not([hidden])');if(f)pick(f)}
 });
 $('x').onclick=close;
 addEventListener('keydown',ev=>{if(ev.key==='Escape'){q.value?(q.value='',filter()):close()}});
 
 // Al mostrarse la ventana: limpiar y enfocar el buscador.
-if(api)api.onShow(()=>{q.value='';filter();q.focus()});
+if(api)api.onShow(()=>{q.value='';filter();pinRecent();q.focus()});
 else q.focus();
 }
