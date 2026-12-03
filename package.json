@@ -1,0 +1,14 @@
+{
+  "name": "emojis-shortcut",
+  "version": "0.3.1",
+  "description": "Selector de emojis de bolsillo: atajo global, búsqueda, un clic para copiar.",
+  "private": true,
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "icons": "tauri icon assets/icon.png"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}
