@@ -1,55 +1,55 @@
 # emojis_shortcut
 
-Selector de emojis de una sola página: tocas un emoji y se copia al portapapeles. Sin build, sin dependencias, un solo archivo HTML.
+App de escritorio (Electron) para copiar emojis al portapapeles con un atajo global. Corre en segundo plano.
 
 > Nació como un experimento de vibecoding porque pensé que Windows no tenía un atajo de emojis (sí lo tiene: <kbd>Win</kbd> + <kbd>.</kbd>). Esta versión añade búsqueda bilingüe, recientes y combinaciones.
 
 ## Funciones
 
+Interfaz de bolsillo: solo buscador, grilla de emojis y un botón de cerrar (×) arriba a la derecha. Ventana sin marco (sin minimizar/cerrar nativos).
+
 | Función | Cómo funciona |
 |---|---|
-| **Copiar con un toque** | Clic/tap en un emoji → portapapeles + aviso "copiado". |
-| **Búsqueda** | Español e inglés, sin tildes. Todos los términos deben coincidir. Atajos: `/` enfoca el buscador, `Enter` copia el primer resultado, `Esc` limpia. |
-| **Modo Combinar** | Arma una secuencia (ej. `🔥🚀✨`), con ⌫ borrar último, Limpiar y Copiar. |
-| **Recientes** | Los últimos 16 copiados, guardados en `localStorage`. |
-| **Copiar todos** | Copia una categoría completa. |
-| **9 categorías** | Caras, Manos, Corazones, Trabajo, Diseño y tech, Reacciones, Flechas y símbolos, Comida, Naturaleza (~200 emojis). |
-| **Tema** | Claro/oscuro automático (`prefers-color-scheme`). |
-| **Accesibilidad** | Botones con `aria-label`, foco visible, `prefers-reduced-motion` respetado. |
+| **Atajo global** | `Ctrl/Cmd + Shift + Espacio` muestra u oculta la ventana junto al cursor. |
+| **Copiar** | Clic en un emoji (o `Enter` sobre el primer resultado) → portapapeles y la ventana se oculta. `Shift` + clic copia sin ocultar. |
+| **Búsqueda** | Español e inglés, sin tildes; todos los términos deben coincidir. Se enfoca sola al abrir. `Esc` limpia / oculta. |
+| **Recientes** | Los últimos 16 copiados pasan al frente de la grilla (`localStorage`). |
+| **Segundo plano** | Cerrar (×), `Esc` o perder el foco solo oculta. Vive en la bandeja; "Salir" desde su menú. Opción "Iniciar con el sistema". |
+| **Tema** | Claro/oscuro automático. |
 
 ## Uso
 
-Abre `index.html` en el navegador. No requiere servidor ni instalación.
-
 ```bash
-# opcional: servirlo localmente
-python3 -m http.server 8000
+npm install
+npm start          # ejecutar
+npm run dist       # .exe portable (Windows) en dist/
 ```
 
-Requisitos: navegador moderno (usa `light-dark()` de CSS, soportado desde 2024). La fuente (Outfit + Inter) se carga de Google Fonts; sin conexión cae a `system-ui`.
+La carpeta `src/` también abre en un navegador (`src/index.html`) como versión web: copia con `navigator.clipboard`.
 
-> El portapapeles asíncrono (`navigator.clipboard`) requiere HTTPS o `localhost`. Desde `file://` se usa un respaldo con `execCommand('copy')`.
+## Rendimiento
+
+- Aceleración por hardware desactivada (UI estática).
+- Ventana creada una vez y solo oculta/mostrada: apertura instantánea, sin re-render.
+- Grilla y búsqueda precalculadas en una pasada; filtrado con `hidden` y un solo `requestAnimationFrame`.
+- Sin fuentes ni recursos de red; CSP estricta; renderer con `sandbox` y `contextIsolation`.
+- Instancia única. Electron en reposo ronda ~60–100 MB de RAM; bajar de ahí implica migrar a Tauri (webview del sistema, ~10 MB).
 
 ## Estructura
 
 ```
-index.html   # app completa: HTML + CSS + JS
-README.md
+main.js       # proceso principal: ventana, bandeja, atajo global
+preload.js    # puente seguro (copy, hide, onShow)
+src/
+  index.html  style.css  app.js
+  data.js     # SETS (categorías) y KW (palabras clave es/en)
+assets/       # icon.png, tray.png
 ```
-
-Dentro de `index.html`, el script define:
-
-- `SETS` — categorías: `[id, nombre, "emoji emoji …"]` (emojis separados por espacio).
-- `KW` — palabras clave por emoji (es + en) usadas por la búsqueda.
-- `filter()` — normaliza (minúsculas, sin acentos) y oculta lo que no coincide.
-- `copy()` — Clipboard API con respaldo.
 
 ## Añadir emojis
 
-1. Agrega el emoji al string de su categoría en `SETS` (separado por un espacio).
+1. Agrega el emoji al string de su categoría en `SETS` (`src/data.js`), separado por un espacio.
 2. Agrega su entrada en `KW`: `'🦄':'unicornio unicorn magia'`.
-
-Sin entrada en `KW`, el emoji se muestra pero solo se encuentra por el nombre de su categoría.
 
 ## Limitaciones conocidas
 
@@ -60,7 +60,8 @@ Sin entrada en `KW`, el emoji se muestra pero solo se encuentra por el nombre de
 ## Roadmap
 
 - [ ] Tonos de piel
-- [ ] Empaquetar como app de escritorio/PWA con atajo global
+- [x] App de escritorio con atajo global
+- [ ] Pegar automáticamente en la app anterior
 - [ ] Generar `KW` desde datos de CLDR en lugar de a mano
 
 ## Referencias
