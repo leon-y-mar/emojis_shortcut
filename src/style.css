@@ -1,12 +1,11 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1c2e);--ink:light-dark(#10223a,#e8eef6);--mute:light-dark(#6a7a8f,#8fa0b5);--tile:light-dark(#f1f4f8,#172a42);--sky:#4fb3e8}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden}
-body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;border-radius:16px}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 :focus-visible{outline:2px solid var(--sky);outline-offset:1px}
 
-header{display:flex;gap:8px;padding:10px 10px 8px;-webkit-app-region:drag}
-input,button{-webkit-app-region:no-drag}
+header{display:flex;gap:8px;padding:10px 10px 8px;cursor:default}
 input{flex:1;height:36px;padding:0 14px;border:2px solid transparent;border-radius:999px;background:var(--tile);color:var(--ink);font:inherit}
 input::placeholder{color:var(--mute)}
 input:focus{outline:0;border-color:var(--sky)}

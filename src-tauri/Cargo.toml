@@ -1,0 +1,23 @@
+[package]
+name = "emojis-shortcut"
+version = "0.3.0"
+description = "Selector de emojis de bolsillo"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-autostart = "2"
+
+# Binario pequeño y poca memoria: es una app que vive siempre abierta.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

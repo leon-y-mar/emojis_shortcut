@@ -1,6 +1,6 @@
 # emojis_shortcut
 
-App de escritorio (Electron) para copiar emojis al portapapeles con un atajo global. Corre en segundo plano.
+App de escritorio (Tauri 2 + Rust) para copiar emojis al portapapeles con un atajo global. Corre en segundo plano.
 
 > Nació como un experimento de vibecoding porque pensé que Windows no tenía un atajo de emojis (sí lo tiene: <kbd>Win</kbd> + <kbd>.</kbd>). Esta versión añade búsqueda bilingüe, recientes y combinaciones.
 
@@ -19,31 +19,39 @@ Interfaz de bolsillo: solo buscador, grilla de emojis y un botón de cerrar (×)
 
 ## Uso
 
+Requisitos: [Rust](https://rustup.rs) y los [prerrequisitos de Tauri](https://tauri.app/start/prerequisites/) (en Windows: WebView2, ya incluido en Win 10/11, y Build Tools de C++).
+
 ```bash
 npm install
-npm start          # ejecutar
-npm run dist       # .exe portable (Windows) en dist/
+npm run dev        # ejecutar
+npm run build      # instalador/binario en src-tauri/target/release/
 ```
 
 La carpeta `src/` también abre en un navegador (`src/index.html`) como versión web: copia con `navigator.clipboard`.
 
+> En Linux/Wayland los atajos globales no están soportados por el sistema; funcionan en X11, Windows y macOS.
+
 ## Rendimiento
 
-- Aceleración por hardware desactivada (UI estática).
+- Tauri usa el webview del sistema (WebView2 en Windows): sin Chromium embebido, binario de pocos MB y RAM en reposo muy inferior a Electron.
+- Perfil release con `opt-level="s"`, LTO, `panic="abort"` y `strip`.
 - Ventana creada una vez y solo oculta/mostrada: apertura instantánea, sin re-render.
 - Grilla y búsqueda precalculadas en una pasada; filtrado con `hidden` y un solo `requestAnimationFrame`.
-- Sin fuentes ni recursos de red; CSP estricta; renderer con `sandbox` y `contextIsolation`.
-- Instancia única. Electron en reposo ronda ~60–100 MB de RAM; bajar de ahí implica migrar a Tauri (webview del sistema, ~10 MB).
+- Frontend sin dependencias, fuentes ni red; CSP estricta; permisos mínimos (`capabilities/default.json`).
+- Instancia única.
 
 ## Estructura
 
 ```
-main.js       # proceso principal: ventana, bandeja, atajo global
-preload.js    # puente seguro (copy, hide, onShow)
-src/
+src/                 # frontend estático (sin bundler)
   index.html  style.css  app.js
-  data.js     # SETS (categorías) y KW (palabras clave es/en)
-assets/       # icon.png, tray.png
+  data.js            # SETS (categorías) y KW (palabras clave es/en)
+src-tauri/
+  src/main.rs        # ventana, bandeja, atajo global, autoinicio
+  tauri.conf.json    # ventana sin marco, CSP, bundle
+  capabilities/      # permisos del frontend
+  icons/             # generados con `npm run icons`
+assets/icon.png      # ícono fuente
 ```
 
 ## Añadir emojis

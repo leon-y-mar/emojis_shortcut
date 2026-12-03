@@ -1,6 +1,13 @@
 {
 const $=id=>document.getElementById(id);
 const grid=$('grid'),q=$('q');
+// Puente a Tauri (withGlobalTauri). Sin Tauri (navegador) cae a la web API.
+const T=window.__TAURI__;
+const api=T&&{
+  copy:t=>T.clipboardManager.writeText(t),
+  hide:()=>T.window.getCurrentWindow().hide(),
+  onShow:cb=>T.event.listen('shown',cb)
+};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 
 // Una sola pasada: todos los botones + índice de búsqueda precalculado.
@@ -27,10 +34,10 @@ const pinRecent=()=>{
 pinRecent();
 
 const copy=async(e)=>{
-  if(window.api)return window.api.copy(e);
+  if(api)return api.copy(e);
   try{await navigator.clipboard.writeText(e)}catch{}
 };
-const close=()=>window.api?window.api.hide():(q.value='',filter());
+const close=()=>api?api.hide():(q.value='',filter());
 
 let raf=0;
 const filter=()=>{
@@ -60,6 +67,6 @@ $('x').onclick=close;
 addEventListener('keydown',ev=>{if(ev.key==='Escape'){q.value?(q.value='',filter()):close()}});
 
 // Al mostrarse la ventana: limpiar y enfocar el buscador.
-if(window.api)window.api.onShow(()=>{q.value='';filter();q.focus()});
+if(api)api.onShow(()=>{q.value='';filter();q.focus()});
 else q.focus();
 }

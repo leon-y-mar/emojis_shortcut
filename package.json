@@ -1,21 +1,14 @@
 {
   "name": "emojis-shortcut",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Selector de emojis de bolsillo: atajo global, búsqueda, un clic para copiar.",
-  "main": "main.js",
   "private": true,
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --win portable"
-  },
-  "build": {
-    "appId": "com.emojisshortcut.app",
-    "productName": "Emojis",
-    "files": ["main.js", "preload.js", "src/**", "assets/**"],
-    "win": { "icon": "assets/icon.png" }
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "icons": "tauri icon assets/icon.png"
   },
   "devDependencies": {
-    "electron": "^33.0.0",
-    "electron-builder": "^25.0.0"
+    "@tauri-apps/cli": "^2"
   }
 }
